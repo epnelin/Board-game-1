@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тайная Миссия - Карманный Генератор</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Стили карточки и 3D переворота */
+        .card-container {
+            perspective: 1000px;
+            width: 100%;
+            height: 350px;
+            margin-bottom: 30px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            border: 2px solid #334155;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        /* Рубашка карты */
+        .card-front {
+            background-color: var(--card-bg);
+            background-image: radial-gradient(var(--accent-color) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-opacity: 0.1;
+        }
+
+        .card-front .logo {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .card-front p {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* Лицевая сторона карты с заданием */
+        .card-back {
+            background-color: var(--card-bg);
+            transform: rotateY(180deg);
+            justify-content: space-between;
+            align-items: stretch;
+            text-align: left;
+        }
+
+        .category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .mission-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .task-block {
+            flex-grow: 1;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .text-content {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .footer-note {
+            font-size: 0.75rem;
+            color: #ef4444;
+            text-align: center;
+            border-top: 1px dashed #334155;
+            padding-top: 10px;
+            font-weight: 500;
+        }
+
+        /* Кнопка */
+        .btn {
+            background-color: var(--accent-color);
+            color: #0f172a;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px -1px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Тайная Миссия</h1>
+    <div class="subtitle">Вытяни карту и не показывай друзьям</div>
+
+    <div class="card-container" onclick="flipCard()">
+        <div class="card" id="card">
+            <!-- РУБАШКА КАРТЫ -->
+            <div class="card-face card-front">
+                <div class="logo">👁️‍🗨️</div>
+                <p>Нажмите, чтобы открыть</p>
+            </div>
+            <!-- ЗАДАНИЕ -->
+            <div class="card-face card-back">
+                <div>
+                    <div class="category" id="card-category">КАТЕГОРИЯ</div>
+                    <div class="mission-title" id="card-title">Название миссии</div>
+                </div>
+                
+                <div class="task-block">
+                    <div class="label">Задание:</div>
+                    <div class="text-content" id="card-task">Что нужно сделать...</div>
+                    
+                    <div class="label">Подсказка:</div>
+                    <div class="text-content" id="card-hint" style="color: var(--text-muted);">Как это провернуть...</div>
+                </div>
+
+                <div class="footer-note">
+                    Выполнил? Крикни «ПОПАЛСЯ!» и покажи экран!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn" onclick="nextCard(event)">Случайная карта</button>
+</div>
+
+<script>
+    // Массив со всеми вашими заданиями
+    const missions = [
+        {
+            category: "🍽️ Застолье и посиделки",
+            title: "Приятного аппетита!",
+            task: "Заставьте кого-то из игроков покормить вас с вилки/ложки или протянуть вам кусочек еды со своей тарелки.",
+            hint: "Притворитесь, что у вас заняты руки, или с вожделением смотрите на их блюдо, вздыхая: «Боже, как это выглядит вкусно, дай попробовать кусочек»."
+        },
+        {
+            category: "🍽️ Застолье и посиделки",
+            title: "За здоровье!",
+            task: "Спровоцируйте любого игрока произнести тост.",
+            hint: "Начните стучать по бокалу или скажите: «Что-то мы сидим молча, кто-то должен сказать что-то умное»."
+        },
+        {
+            category: "🍽️ Застолье и посиделки",
+            title: "Передай соль",
+            task: "Сделайте так, чтобы кто-то передал вам предмет, который находится прямо перед вами (в зоне вашей досягаемости).",
+            hint: "Сделайте вид, что увлечены беседой или телефоном, и «вслепую» попросите: «Ой, подай, пожалуйста, салфетку/сахар»."
+        },
+        {
+            category: "🚶 Прогулки и активность",
+            title: "Посмотри туда!",
+            task: "Заставьте кого-то посмотреть в небо или в конкретную точку здания и искренне удивиться/вглядеться.",
+            hint: "Укажите пальцем и закричите: «Ого, смотрите, это что, дрон?» или «Ничего себе, там на крыше...»."
+        },
+        {
+            category: "🚶 Прогулки и активность",
+            title: "Шнурки развязались",
+            task: "Заставьте кого-то наклониться и проверить свою обувь.",
+            hint: "Посмотрите на чужие кроссовки с сомнением и скажите: «Ой, аккуратнее, наступишь»."
+        },
+        {
+            category: "🚶 Прогулки и активность",
+            title: "Сделай фотку",
+            task: "Спровоцируйте друга сфотографировать вас на ваш или его телефон.",
+            hint: "Найдите «красивый фон» и начните позировать, жалуясь, что у вас нет нормальных фоток."
+        },
+        {
+            category: "💬 Беседа и переписка",
+            title: "Будь здоров!",
+            task: "Заставьте кого-то зевнуть или чихнуть (идеально — зевнуть).",
+            hint: "Начните сладко и громко зевать сами, говоря о том, как сильно вы не выспались."
+        },
+        {
+            category: "💬 Беседа и переписка",
+            title: "Что-что?",
+            task: "Заставьте игрока повторить одну и ту же фразу три раза подряд.",
+            hint: "Сделайте вид, что вокруг очень шумно или вы сильно задумались, и постоянно переспрашивайте: «А? Что ты сказал? Повтори ещё раз»."
+        },
+        {
+            category: "💬 Беседа и переписка",
+            title: "Запретное слово",
+            task: "Вынудите собеседника сказать слово «Нет» (или другое частое слово вроде «Реально»).",
+            hint: "Задавайте закрытые вопросы, на которые напрашивается отрицание: «Ты ведь никогда не пробовал ананасы на пицце, да?»."
+        },
+        {
+            category: "🎒 Манипуляции",
+            title: "Подержи, пожалуйста",
+            task: "Заставьте игрока взять из ваших рук абсолютно абсурдный предмет (например, пустой фантик, крышку от бутылки).",
+            hint: "Начните увлеченно рассказывать историю, жестикулируя, и на пике эмоций просто вложите предмет другу в руку со словами «держи секунду»."
+        },
+        {
+            category: "🎒 Манипуляции",
+            title: "Тайный агент",
+            task: "Заставьте игрока открыть сумку, карман или кошелек по вашей просьбе.",
+            hint: "Спросите: «Слушай, а у тебя осталась та визитка?» или «Покажи, какой у тебя паспорт на фото, чисто поржать»."
+        }
+    ];
+
+    const card = document.getElementById('card');
+    let isFlipped = false;
+
+    // Переворот карточки по тапу
+    function flipCard() {
+        card.classList.toggle('is-flipped');
+        isFlipped = !isFlipped;
+    }
+
+    // Выбор новой случайной карточки
+    function nextCard(event) {
+        // Предотвращаем срабатывание клика по самой карточке при нажатии на кнопку
+        event.stopPropagation(); 
+        
+        // Сначала возвращаем карту рубашкой вверх
+        card.classList.remove('is-flipped');
+        isFlipped = false;
+
+        // Небольшая задержка, чтобы текст менялся, пока карта скрыта
+        setTimeout(() => {
+            const randomIndex = Math.floor(Math.random() * missions.length);
+            const mission = missions[randomIndex];
+
+            document.getElementById('card-category').innerText = mission.category;
+            document.getElementById('card-title').innerText = mission.title;
+            document.getElementById('card-task').innerText = mission.task;
+            document.getElementById('card-hint').innerText = mission.hint;
+        }, 200);
+    }
+
+    // Запускаем первую случайную карту при загрузке
+    window.onload = function() {
+        const fakeEvent = { stopPropagation: () => {} };
+        nextCard(fakeEvent);
+    };
+</script>
+
+</body>
+</html>
